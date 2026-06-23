@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои Приложения</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #000;
+      color: #fff;
+      transition: background 1.2s ease, color 1.2s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 25px 20px;
+    }
+
+    .main-title {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px #fff;
+    }
+
+    .subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 50px;
+      opacity: 0.8;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 40px;
+      transition: opacity 0.6s ease;
+    }
+
+    .btn {
+      padding: 20px 50px;
+      font-size: 1.5rem;
+      border: 3px solid #fff;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50px;
+      transition: all 0.4s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px currentColor;
+    }
+
+    .pc-btn:hover { border-color: #a020f0; color: #a020f0; }
+    .android-btn:hover { border-color: #00ff88; color: #00ff88; }
+
+    .app-section {
+      margin-top: 40px;
+      padding: 40px;
+      border-radius: 20px;
+      transition: opacity 1s ease, transform 1s ease;
+      opacity: 0;
+      transform: translateY(25px);
+      display: none;
+    }
+
+    .app-section.active {
+      opacity: 1;
+      transform: translateY(0);
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .download-btn {
+      padding: 15px 60px;
+      font-size: 1.4rem;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 20px 0;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .download-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px #fff;
+    }
+
+    .games-btn {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: transparent;
+      color: #00ff88;
+      border: 2px solid #00ff88;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 15px 0;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .games-btn:hover {
+      transform: scale(1.05);
+      background: rgba(0, 255, 136, 0.1);
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+    }
+
+    .history {
+      margin-top: 30px;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .history h3 {
+      font-size: 1.6rem;
+      margin-bottom: 15px;
+    }
+
+    body.pc-theme {
+      background: #0a001f;
+      color: #c8a2ff;
+    }
+
+    body.pc-theme .main-title,
+    body.pc-theme h2 {
+      text-shadow: 0 0 10px #a020f0, 0 0 30px #00d4ff;
+      color: #e0b3ff;
+    }
+
+    body.pc-theme .download-btn {
+      background: #a020f0;
+      color: #fff;
+    }
+
+    body.android-theme {
+      background: #001a0f;
+      color: #a2ffcc;
+    }
+
+    body.android-theme .main-title,
+    body.android-theme h2 {
+      text-shadow: 0 0 10px #00ff88, 0 0 30px #00cc66;
+      color: #b3ffcc;
+    }
+
+    body.android-theme .download-btn {
+      background: #00ff88;
+      color: #000;
+    }
+
+    .neon-strip {
+      position: fixed;
+      top: 0;
+      width: 80px;
+      height: 100vh;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.9;
+      background: linear-gradient(to right, transparent, currentColor, transparent);
+      box-shadow: 0 0 70px currentColor;
+    }
+
+    @keyframes sweepRight {
+      0% { left: -100px; }
+      100% { left: 100%; }
+    }
+
+    @keyframes sweepLeft {
+      0% { left: 100%; }
+      100% { left: -100px; }
+    }
+
+    .black-curtain {
+      position: fixed;
+      top: 0;
+      height: 100vh;
+      background: #000;
+      z-index: 10000;
+      pointer-events: none;
+      width: 0;
+      transition: width 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    #curtain-left { right: 50%; }
+    #curtain-right { left: 50%; }
+
+    .black-curtain.active {
+      width: 50vw;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="curtain-left" class="black-curtain"></div>
+  <div id="curtain-right" class="black-curtain"></div>
+
+  <div class="container">
+    <h1 class="main-title">Мои Приложения</h1>
+    <p class="subtitle">Авторский лендинг — скачай для ПК или Android</p>
+    
+    <div class="buttons">
+      <button id="pc-btn" class="btn pc-btn">Для ПК</button>
+      <button id="android-btn" class="btn android-btn">Для Android</button>
+    </div>
+    
+    <div id="pc-section" class="app-section">
+      <h2>Приложение для ПК</h2>
+      <button class="download-btn" onclick="downloadApp('pc')">Скачать для ПК</button>
+
+      <div class="history">
+        <h3>История создания</h3>
+        <p>Приложение родилось в 2023 году как инструмент для творчества. Неоновый дизайн и плавные анимации были добавлены для максимального погружения.</p>
+      </div>
+    </div>
+    
+    <div id="android-section" class="app-section">
+      <h2>Приложение для Android</h2>
+      <button class="download-btn" onclick="downloadApp('android')">Скачать для Android</button>
+      
+      <div>
+        <!-- ЗДЕСЬ ВСТАВЬТЕ СВОЮ ССЫЛКУ В onclick -->
+        <button class="games-btn" onclick="downloadGamesList()">📋 Скачать список игр для теста</button>
+      </div>
+
+      <div class="history">
+        <h3>История создания</h3>
+        <p>Мобильная версия появилась в 2024 году. Зелёная неоновая тема отражает энергию и динамику Android-платформы.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function applyTheme(theme) {
+      const body = document.body;
+      const pcSection = document.getElementById('pc-section');
+      const androidSection = document.getElementById('android-section');
+      const buttonsDiv = document.querySelector('.buttons');
+      
+      buttonsDiv.classList.add('hidden');
+      
+      const stripColor = theme === 'pc' ? '#a020f0' : '#00ff88';
+      const strip = document.createElement('div');
+      strip.className = 'neon-strip';
+      strip.style.color = stripColor;
+      document.body.appendChild(strip);
+      
+      if (theme === 'pc') {
+        strip.style.animation = 'sweepRight 1s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+      } else {
+        strip.style.animation = 'sweepLeft 1s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+      }
+      
+      setTimeout(() => {
+        if (theme === 'pc') {
+          body.classList.add('pc-theme');
+          pcSection.classList.add('active');
+          addBackButton(pcSection);
+        } else {
+          body.classList.add('android-theme');
+          androidSection.classList.add('active');
+          addBackButton(androidSection);
+        }
+      }, 400);
+      
+      strip.addEventListener('animationend', () => {
+        strip.remove();
+      });
+    }
+
+    function addBackButton(section) {
+      let backBtn = section.querySelector('.back-btn');
+      if (!backBtn) {
+        backBtn = document.createElement('button');
+        backBtn.className = 'download-btn back-btn';
+        backBtn.textContent = 'Вернуться';
+        backBtn.style.marginTop = '20px';
+        backBtn.style.display = 'inline-block';
+        backBtn.onclick = resetToMain;
+        section.appendChild(backBtn);
+      }
+    }
+
+    function resetToMain() {
+      const body = document.body;
+      const pcSection = document.getElementById('pc-section');
+      const androidSection = document.getElementById('android-section');
+      const buttonsDiv = document.querySelector('.buttons');
+      const curtainLeft = document.getElementById('curtain-left');
+      const curtainRight = document.getElementById('curtain-right');
+      
+      curtainLeft.classList.add('active');
+      curtainRight.classList.add('active');
+      
+      setTimeout(() => {
+        pcSection.classList.remove('active');
+        androidSection.classList.remove('active');
+        body.classList.remove('pc-theme', 'android-theme');
+        buttonsDiv.classList.remove('hidden');
+        
+        document.querySelectorAll('.back-btn').forEach(b => b.remove());
+        
+        setTimeout(() => {
+          curtainLeft.classList.remove('active');
+          curtainRight.classList.remove('active');
+        }, 100);
+      }, 500);
+    }
+
+    // Функция для скачивания списка игр
+    function downloadGamesList() {
+      // ЗДЕСЬ ВСТАВЬТЕ СВОЮ ССЫЛКУ
+      const fileUrl = 'https://github.com/thegreatest0909/First-Android/releases/download/v1.0.0/Game.Test.txt';
+      
+      if (fileUrl && fileUrl !== 'ваша_ссылка_на_список_игр.txt') {
+        // Открываем ссылку в новом окне или текущем
+        window.open(fileUrl, '_blank');
+        // Или для принудительного скачивания:
+        // window.location.href = fileUrl;
+      } else {
+        alert('⚠️ Ссылка на список игр пока не добавлена. Вставьте свою ссылку в функцию downloadGamesList()');
+      }
+    }
+
+    // Функция для скачивания приложений
+    function downloadApp(type) {
+      // ЗДЕСЬ ВСТАВЬТЕ СВОИ ССЫЛКИ
+      let fileUrl = '';
+      if (type === 'pc') {
+        fileUrl = 'https://github.com/thegreatest0909/First-pc/releases/download/v1.0.0/BoradGames.pc.rar';
+      } else if (type === 'android') {
+        fileUrl = 'https://github.com/thegreatest0909/First-Android/releases/download/v1.0.0/BoradGames.apk';
+      }
+      
+      if (fileUrl && fileUrl !== 'ваша_ссылка_на_приложение_ПК.zip' && fileUrl !== 'ваша_ссылка_на_приложение_Android.apk') {
+        // Открываем ссылку в новом окне
+        window.open(fileUrl, '_blank');
+        // Или для принудительного скачивания:
+        // window.location.href = fileUrl;
+      } else {
+        alert('⚠️ Ссылка на файл пока не добавлена. Вставьте свою ссылку в код.');
+      }
+    }
+
+    document.getElementById('pc-btn').addEventListener('click', () => applyTheme('pc'));
+    document.getElementById('android-btn').addEventListener('click', () => applyTheme('android'));
+  </script>
+
+</body>
+</html>
